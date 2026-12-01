@@ -2,7 +2,7 @@
 name: year-in-review
 description: "Build a person's Year in Review: read their whole year of calendar and sent email, compute the real numbers (meetings, people, busiest days, trips, late nights, emails sent), pick the story beats month by month, and render a scrolling, Spotify Wrapped-style website with a share-safe version for posting. Use when someone asks for a year in review, a wrapped, a recap of their year, 'what did I do this year', or an end-of-year retrospective from their own email and calendar. Not for a weekly or daily catch-up, a team or company report, or a recap built from Slack."
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
   kay-model-tier: medium
 ---
 

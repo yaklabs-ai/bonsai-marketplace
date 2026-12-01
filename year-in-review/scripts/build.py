@@ -8,6 +8,18 @@ C = json.loads((ROOT / "content.json").read_text(encoding="utf-8"))
 def esc(s):
     return html.escape(str(s))
 
+TONES = {"moss-t", "gold-t", "sky-t", "coral-t"}
+
+def tone(c):
+    """A colour class from content.json, kept only if it is one the stylesheet defines."""
+    return c if c in TONES else ""
+
+def num(v):
+    """A count from content.json, refused unless it is a number, so it can never carry markup."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        raise SystemExit(f"content.json: expected a number, got {v!r}")
+    return v
+
 def name(full, share):
     """Person name: full in private mode, initial in share mode."""
     if not share:
@@ -89,16 +101,16 @@ h2{{font-size:clamp(36px,5.6vw,84px);line-height:1;font-weight:780;letter-spacin
 <div class="foot"><span>{esc(C['footer_left'])}</span><span>Scroll down</span></div></section>""")
 
     # 1 numbers
-    stats = "".join(f'<div class="stat reveal"><div class="n {s.get("c","")}">{esc(s["n"])}</div><div class="l">{esc(s["l"])}</div></div>' for s in C["numbers"])
+    stats = "".join(f'<div class="stat reveal"><div class="n {tone(s.get("c",""))}">{esc(s["n"])}</div><div class="l">{esc(s["l"])}</div></div>' for s in C["numbers"])
     secs.append(f"""<section id="s1"><div class="k reveal">The year in numbers</div><h2 class="reveal">{esc(C['numbers_title'])}</h2><div class="grid">{stats}</div></section>""")
 
     # 2 the turn
-    eras = "".join(f'<div class="era reveal"><div class="n {e.get("c","")}">{esc(e["n"])}</div><div class="l">{esc(e["l"])}</div></div>' for e in C["eras"])
+    eras = "".join(f'<div class="era reveal"><div class="n {tone(e.get("c",""))}">{esc(e["n"])}</div><div class="l">{esc(e["l"])}</div></div>' for e in C["eras"])
     secs.append(f"""<section class="paper" id="s2"><div class="k reveal">The turn</div><h2 class="reveal">{esc(C['turn_title'])}</h2><p class="lede reveal">{esc(C['turn_lede'])}</p><div class="eras">{eras}</div></section>""")
 
     # 3 monthly bars
-    mx = max(m["v"] for m in C["monthly"])
-    bars = "".join(f'<div class="bar"><b>{m["v"]}</b><i data-h="{round(100*m["v"]/mx)}"></i><span>{esc(m["m"])}</span></div>' for m in C["monthly"])
+    mx = max(num(m["v"]) for m in C["monthly"])
+    bars = "".join(f'<div class="bar"><b>{num(m["v"])}</b><i data-h="{round(100*m["v"]/mx)}"></i><span>{esc(m["m"])}</span></div>' for m in C["monthly"])
     secs.append(f"""<section id="s3"><div class="k reveal">Meetings by month</div><h2 class="reveal">{esc(C['monthly_title'])}</h2><p class="lede reveal" style="font-size:15px;opacity:.55">{esc(C.get('monthly_note',''))}</p><div class="bars">{bars}</div></section>""")
 
     # 4 month by month beats
@@ -113,13 +125,13 @@ h2{{font-size:clamp(36px,5.6vw,84px);line-height:1;font-weight:780;letter-spacin
 
     # 5 people
     rows = "".join(
-        f'<div class="p reveal"><div class="r">{i+1}</div><div><div class="nm">{name(p["name"], share)}</div><div class="sub">{esc(p.get("share_sub", "") if share else p["sub"])}</div></div><div class="v">{p["meetings"]}<small>meetings</small></div></div>'
+        f'<div class="p reveal"><div class="r">{i+1}</div><div><div class="nm">{name(p["name"], share)}</div><div class="sub">{esc(p.get("share_sub", "") if share else p["sub"])}</div></div><div class="v">{num(p["meetings"])}<small>meetings</small></div></div>'
         for i, p in enumerate(C["people"]))
     secs.append(f"""<section class="paper"><div class="k reveal">Your people</div><h2 class="reveal">{esc(C['people_title'])}</h2><p class="lede reveal">{esc(C['people_lede'])}</p><div class="people">{rows}</div></section>""")
 
     # 6 habits
-    hx = max(C["hours"].values())
-    hbars = "".join(f'<div style="height:{max(2,round(100*v/hx))}%" title="{h}:00, {v} meetings"></div>' for h, v in sorted(C["hours"].items(), key=lambda x: int(x[0])))
+    hx = max(num(v) for v in C["hours"].values())
+    hbars = "".join(f'<div style="height:{max(2,round(100*v/hx))}%" title="{int(h)}:00, {num(v)} meetings"></div>' for h, v in sorted(C["hours"].items(), key=lambda x: int(x[0])))
     hk = sorted(C["hours"], key=int)
     fmt = lambda h: f"{(int(h)-1)%12+1}{'am' if int(h)<12 else 'pm'}"
     lo, hi = fmt(hk[0]), fmt(hk[-1])
