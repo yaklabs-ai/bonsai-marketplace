@@ -15,6 +15,7 @@
 
 import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = resolve(process.argv[2] ?? ".");
 const PLUGINS = "plugins";
@@ -56,13 +57,22 @@ function* walk(dir) {
   }
 }
 
+// Node resolves an ESM specifier as a URL (so `%2e%2e` and `\` act as `..` and
+// `/`) while a bundler may resolve it as a path. Refuse when EITHER reading
+// leaves the app, and refuse any encoding or scheme that makes them disagree.
 function leavesApp(appDir, file, specifier) {
-  if (specifier.startsWith("file:")) return true;
+  if (/%2e|%2f|%5c|\\/i.test(specifier)) return true;
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(specifier);
+  if (scheme) return scheme[1].toLowerCase() !== "node";
   if (isAbsolute(specifier)) return true;
   if (!specifier.startsWith(".")) return false; // bare: the host provides it
-  const target = resolve(dirname(file), specifier);
-  const rel = relative(appDir, target);
-  return rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel);
+  const outside = (target) => {
+    const rel = relative(appDir, target);
+    return rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel);
+  };
+  const asPath = resolve(dirname(file), specifier);
+  const asUrl = fileURLToPath(new URL(specifier, pathToFileURL(file)));
+  return outside(asPath) || outside(asUrl);
 }
 
 const pluginsDir = join(root, PLUGINS);
