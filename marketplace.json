@@ -19,6 +19,11 @@
       "description": "Seasonal and playful things to try."
     }
   ],
-  "skills": [],
+  "skills": [
+    {
+      "path": "year-in-review",
+      "category": "fun"
+    }
+  ],
   "plugins": []
 }
