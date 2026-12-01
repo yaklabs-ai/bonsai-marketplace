@@ -27,6 +27,8 @@ jobs:
         with:
           node-version: "24"
       - run: node tools/validate.mjs --fix
+      # Refuse what Bonsai's signature gate refuses, and app imports that leave the app.
+      - run: node tools/check-tree.mjs
       # run_number rises on every run of this workflow, so each publish
       # carries a higher sequence than the last.
       - run: node tools/publish-index.mjs --sequence "${{ github.run_number }}"

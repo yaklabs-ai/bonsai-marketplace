@@ -5,15 +5,13 @@ Skills and apps for [Bonsai](https://bonsai.yaklabs.ai), made by YakLabs. Browse
 
 ## Get something into Bonsai
 
-Open an item's page on bonsai.yaklabs.ai/get and follow it. You can also paste this into Bonsai:
-
-> Add the YakLabs marketplace (https://github.com/yaklabs-ai/bonsai-marketplace, branch release) as a source.
+Browse items on [bonsai.yaklabs.ai/get](https://bonsai.yaklabs.ai/get). The next Bonsai release builds this marketplace in, with nothing to set up, and each item's page gets an Open in Bonsai button.
 
 ## How publishing works
 
 - Only YakLabs staff can merge to `main`, and every change needs a review.
 - Each merge to `main` runs [`publish.yml`](.github/workflows/publish.yml):
-  1. It regenerates `marketplace.index.json` with [`tools/validate.mjs`](tools/validate.mjs).
+  1. It regenerates `marketplace.index.json` with [`tools/validate.mjs`](tools/validate.mjs) and checks the tree with [`tools/check-tree.mjs`](tools/check-tree.mjs).
   2. It stamps the index with a rising `sequence` and the `yanked` list ([`tools/publish-index.mjs`](tools/publish-index.mjs)).
   3. It signs the index with the repository's Ed25519 key ([`tools/sign.mjs`](tools/sign.mjs)).
   4. It pushes the signed snapshot to the `release` branch.
@@ -24,7 +22,8 @@ Open an item's page on bonsai.yaklabs.ai/get and follow it. You can also paste t
 
 - **Skill:** create `<name>/SKILL.md` at the repository root (start at `metadata.version: 0.1.0`). Add `{ "path": "<name>", "category": "<id>" }` to `skills` in `marketplace.json`.
 - **App:** create `plugins/<name>/kay-plugin.json`. Give it a `compatibility.sdk` range that covers every production Bonsai we still support. Add it to `plugins` in `marketplace.json`.
-- Check locally with `node tools/validate.mjs --fix && node tools/publish-index.mjs --sequence 1`, then open a pull request. Don't commit the generated index.
+- An app imports only from its own folder, and nothing goes at the repository root or in `plugins/` named `package.json`, `tsconfig.json`, `jsconfig.json` or `node_modules`: Bonsai refuses the whole marketplace if one appears there ([`tools/check-tree.mjs`](tools/check-tree.mjs) checks both).
+- Check locally with `node tools/validate.mjs --fix && node tools/check-tree.mjs && node tools/publish-index.mjs --sequence 1`, then open a pull request. Don't commit the generated index.
 
 ## Pull an item
 
