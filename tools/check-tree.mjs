@@ -14,9 +14,16 @@
 //    `baseUrl` and `paths` steer the build; one that points outside the app
 //    (or at a config package, which resolves outside) would let unsigned bytes
 //    change how signed code is built. Bonsai refuses an out-of-folder `extends`
-//    too; this checks the whole chain, plus `baseUrl` and `paths` merged the
-//    way TypeScript merges them, and a bare import may not walk with `..`.
+//    too. This check is deliberately STRICTER than TypeScript, not a model of
+//    it: every path-valued setting in the whole chain must be a plain relative
+//    path inside the app, no `${...}` templates, `*` only as a whole trailing
+//    segment, `paths` checked against every `baseUrl` in the chain, and a bare
+//    import may not walk with `.`/`..`.
 // 4. No symlinks anywhere in an app: one could point any of the above outside.
+//
+// This is an early warning so we never publish what Bonsai would refuse. The
+// guarantee is Bonsai's own: for a first-party app it refuses any build whose
+// real inputs (esbuild's metafile) fall outside the app's folder.
 //
 // Usage: node tools/check-tree.mjs [root]   (exit 1 on any problem)
 
@@ -136,7 +143,10 @@ function checkChain(appDir, app, leaf) {
       return;
     }
     const dir = dirname(configFile);
-    chain.push({ file: configFile, dir, options: config?.compilerOptions ?? {}, refuse });
+    // `${configDir}` and friends are substituted by TypeScript; refuse rather than model them.
+    if (readFileSync(configFile, "utf8").includes("${"))
+      problems.push(`${where}: uses a \${...} template; an app's build settings must be plain paths`);
+    chain.push({ file: configFile, dir, config, options: config?.compilerOptions ?? {}, refuse });
     for (const base of config?.extends === undefined ? [] : [config.extends].flat()) {
       if (typeof base !== "string") {
         refuse(`'extends' is not a string`);
@@ -162,16 +172,36 @@ function checkChain(appDir, app, leaf) {
     if (!inApp(appDir, base) || /%|\\/.test(String(baseUrl))) link.refuse(`'baseUrl' is '${baseUrl}'`);
     else bases.push(base);
   }
-  for (const link of chain)
+  // A plain relative path: no encodings, no backslashes, not absolute, and `*`
+  // only as a whole last segment (`./src/*`), so a wildcard can never splice
+  // into `..` or a dotted name.
+  const plain = (value) =>
+    typeof value === "string" &&
+    !/%|\\|\$\{/.test(value) &&
+    !isAbsolute(value) &&
+    (!value.includes("*") || /^(?:[^*]*\/)?\*$/.test(value));
+  // Globs are fine where TypeScript takes globs (`include: ["src/**/*.ts"]`).
+  const plainGlob = (value) => typeof value === "string" && !/%|\\|\$\{/.test(value) && !isAbsolute(value);
+  for (const link of chain) {
     for (const [alias, targets] of Object.entries(link.options.paths ?? {}))
       for (const target of [targets].flat())
-        if (
-          typeof target !== "string" ||
-          /%|\\/.test(target) ||
-          isAbsolute(target) ||
-          [link.dir, ...bases].some((base) => !inApp(appDir, resolve(base, target.replaceAll("*", "x"))))
-        )
+        if (!plain(target) || [link.dir, ...bases].some((base) => !inApp(appDir, resolve(base, target.replace(/\*$/, "x")))))
           link.refuse(`'paths' maps '${alias}' to '${target}'`);
+    // Path-valued settings esbuild ignores today, held to the same rule so a
+    // future build step cannot be steered outside the app through them.
+    const others = [
+      ["files", link.config?.files],
+      ["include", link.config?.include],
+      ["references", (link.config?.references ?? []).map((ref) => ref?.path)],
+      ["rootDirs", link.options.rootDirs],
+      ["typeRoots", link.options.typeRoots],
+      ["rootDir", link.options.rootDir],
+    ];
+    for (const [name, values] of others)
+      for (const value of values === undefined ? [] : [values].flat())
+        if (!plainGlob(value) || !inApp(appDir, resolve(link.dir, value.replaceAll("*", "x"))))
+          link.refuse(`'${name}' names '${value}'`);
+  }
 }
 
 const pluginsDir = join(root, PLUGINS);
