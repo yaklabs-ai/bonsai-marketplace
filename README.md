@@ -18,6 +18,11 @@ Browse items on [bonsai.yaklabs.ai/get](https://bonsai.yaklabs.ai/get). The next
 - Bonsai reads only `release`. It refuses anything whose files do not match the signed index.
 - `main` carries no generated files. Never commit `marketplace.index.json` or `marketplace.index.sig` there.
 
+## The signing key
+
+- The private key lives in Doppler, project `bonsai-marketplace`, config `prd`, as `MARKETPLACE_SIGNING_KEY`. Doppler syncs it to this repository's `release-signing` environment, which only `main` may use. Change it in Doppler, never in GitHub's secret settings: the next sync overwrites a value set there.
+- Its public half is built into Bonsai (`FIRST_PARTY_MARKETPLACE.signingKeys` in the Bonsai app source). To rotate, add the new public key to Bonsai and ship that release to every channel first, then set the new private key in Doppler. A Bonsai that only knows the old key refuses everything signed with the new one. The secret's note in Doppler has the full steps.
+
 ## Add a skill or an app
 
 - **Skill:** create `<name>/SKILL.md` at the repository root (start at `metadata.version: 0.1.0`). Add `{ "path": "<name>", "category": "<id>" }` to `skills` in `marketplace.json`.
