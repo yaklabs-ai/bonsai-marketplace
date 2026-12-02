@@ -10,6 +10,11 @@
 //    folder, so a relative or absolute import that leaves it would load bytes
 //    the app's digest does not pin. Bonsai does not check this; we do, here.
 //    Only literal specifiers can be checked: a computed import is up to review.
+// 3. An app's tsconfig/jsconfig stays in its folder. A config's `extends`,
+//    `baseUrl` and `paths` steer the build; one that points outside the app
+//    (or at a config package, which resolves outside) would let unsigned bytes
+//    change how signed code is built. Bonsai refuses an out-of-folder `extends`
+//    too; this checks the whole chain, plus `baseUrl` and `paths`.
 //
 // Usage: node tools/check-tree.mjs [root]   (exit 1 on any problem)
 
@@ -75,12 +80,82 @@ function leavesApp(appDir, file, specifier) {
   return outside(asPath) || outside(asUrl);
 }
 
+// tsconfig files are JSON with comments and trailing commas.
+function parseJsonc(text) {
+  let out = "";
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"') {
+      let j = i + 1;
+      while (j < text.length && text[j] !== '"') j += text[j] === "\\" ? 2 : 1;
+      out += text.slice(i, j + 1);
+      i = j;
+    } else if (c === "/" && text[i + 1] === "/") {
+      while (i < text.length && text[i] !== "\n") i++;
+      out += "\n";
+    } else if (c === "/" && text[i + 1] === "*") {
+      i = text.indexOf("*/", i + 2);
+      if (i === -1) throw new Error("unterminated comment");
+      i++;
+    } else out += c;
+  }
+  return JSON.parse(out.replace(/,(\s*[}\]])/g, "$1"));
+}
+
+const CONFIG = /^(tsconfig|jsconfig)(\..+)?\.json$/;
+
+function checkConfig(appDir, app, configFile, seen) {
+  if (seen.has(configFile)) return;
+  seen.add(configFile);
+  const where = relative(root, configFile);
+  const refuse = (what) =>
+    problems.push(`${where}: ${what}, outside ${PLUGINS}/${app}/; an app's build settings must stay in its folder`);
+  let config;
+  try {
+    config = parseJsonc(readFileSync(configFile, "utf8"));
+  } catch (error) {
+    problems.push(`${where}: could not be read as a tsconfig (${error.message}); refusing rather than guessing`);
+    return;
+  }
+  const dir = dirname(configFile);
+  const extendsList = config?.extends === undefined ? [] : [config.extends].flat();
+  for (const base of extendsList) {
+    if (typeof base !== "string") {
+      refuse(`'extends' is not a string`);
+      continue;
+    }
+    if (!base.startsWith(".") || leavesApp(appDir, configFile, base)) {
+      refuse(`'extends' names '${base}'`);
+      continue;
+    }
+    const target = resolve(dir, base);
+    const file = exists(target) ? target : `${target}.json`;
+    if (exists(file)) checkConfig(appDir, app, file, seen);
+  }
+  const options = config?.compilerOptions ?? {};
+  const inApp = (path) => {
+    const rel = relative(appDir, path);
+    return !(rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel));
+  };
+  let pathsBase = dir;
+  if (options.baseUrl !== undefined) {
+    pathsBase = resolve(dir, String(options.baseUrl));
+    if (!inApp(pathsBase) || /%|\\/.test(String(options.baseUrl))) refuse(`'baseUrl' is '${options.baseUrl}'`);
+  }
+  for (const [alias, targets] of Object.entries(options.paths ?? {}))
+    for (const target of [targets].flat())
+      if (typeof target !== "string" || /%|\\/.test(target) || isAbsolute(target) || !inApp(resolve(pathsBase, target.replaceAll("*", "x"))))
+        refuse(`'paths' maps '${alias}' to '${target}'`);
+}
+
 const pluginsDir = join(root, PLUGINS);
 if (exists(pluginsDir))
   for (const app of readdirSync(pluginsDir, { withFileTypes: true })) {
     if (!app.isDirectory()) continue;
     const appDir = join(pluginsDir, app.name);
+    const seenConfigs = new Set();
     for (const file of walk(appDir)) {
+      if (CONFIG.test(file.slice(dirname(file).length + 1))) checkConfig(appDir, app.name, file, seenConfigs);
       if (!CODE.has(extname(file))) continue;
       const text = readFileSync(file, "utf8");
       for (const pattern of SPECIFIERS)

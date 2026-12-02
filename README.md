@@ -22,7 +22,7 @@ Browse items on [bonsai.yaklabs.ai/get](https://bonsai.yaklabs.ai/get). The next
 
 - **Skill:** create `<name>/SKILL.md` at the repository root (start at `metadata.version: 0.1.0`). Add `{ "path": "<name>", "category": "<id>" }` to `skills` in `marketplace.json`.
 - **App:** create `plugins/<name>/kay-plugin.json`. Give it a `compatibility.sdk` range that covers every production Bonsai we still support. Add it to `plugins` in `marketplace.json`.
-- An app imports only from its own folder, and nothing goes at the repository root or in `plugins/` named `package.json`, `tsconfig.json`, `jsconfig.json` or `node_modules`: Bonsai refuses the whole marketplace if one appears there ([`tools/check-tree.mjs`](tools/check-tree.mjs) checks both).
+- An app imports only from its own folder, its `tsconfig`/`jsconfig` (`extends`, `baseUrl`, `paths`) stays in that folder too, and nothing goes at the repository root or in `plugins/` named `package.json`, `tsconfig.json`, `jsconfig.json` or `node_modules`: Bonsai refuses the whole marketplace if one appears there ([`tools/check-tree.mjs`](tools/check-tree.mjs) checks both).
 - Check locally with `node tools/validate.mjs --fix && node tools/check-tree.mjs && node tools/publish-index.mjs --sequence 1`, then open a pull request. Don't commit the generated index.
 
 ## Pull an item
