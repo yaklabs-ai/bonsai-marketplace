@@ -27,6 +27,10 @@
     {
       "path": "bookings-to-calendar",
       "category": "work"
+    },
+    {
+      "path": "product-preview",
+      "category": "create"
     }
   ],
   "plugins": [
