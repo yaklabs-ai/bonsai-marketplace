@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "bonsai-marketplace",
   "description": "Skills and apps for Bonsai, made by YakLabs.",
-  "generatedAt": "2026-12-07T20:39:09.709Z",
+  "generatedAt": "2026-12-09T20:19:31.806Z",
   "categories": [
     {
       "id": "work",
@@ -54,6 +54,23 @@
         "kay-model-tier": "medium"
       },
       "digest": "sha256:de3587dc7ddea4244232481bf2135b025e10f1749980519d13b33b8172a672dd"
+    },
+    {
+      "path": "steal-this-setup",
+      "name": "steal-this-setup",
+      "description": "Turn an AI workflow, multi-model routing setup, or agent recipe someone shared online (an X post or thread, blog post, GitHub repo, or screenshot) into a working setup inside Bonsai. Reads the source, checks your connected services, MCPs, skills and models, opens a side-panel Setup Blueprint mapping every piece and flagging hype or missing access, then with your OK installs the real pieces: model-routing preferences and settings, personal skills, standing automations and connections, with a safe test drive and revert steps. Use for 'steal this setup', 'copy this workflow', 'use model X to orchestrate Y' / 'X as main, Y as reviewer', or whenever someone drops a link, screenshot or pasted post of an AI setup to install. Never sends messages, spends money, or enables unattended external writes without approval. Not for importing past Claude/Codex chat history (use bring-ai-history), installing a marketplace item directly, setting up one app, or building a feature from scratch.",
+      "category": "work",
+      "version": "0.1.0",
+      "commit": "d599fd9a19191e83f02e9e521899a063f68de8ef",
+      "creator": "sebyak",
+      "contributors": [
+        "sebyak"
+      ],
+      "metadata": {
+        "version": "0.1.0",
+        "kay-model-tier": "medium"
+      },
+      "digest": "sha256:e45a21ae32234d98c175d9990813975fa74364008f870bdf9a0a774c865ef849"
     },
     {
       "path": "subscription-finder",
@@ -190,6 +207,6 @@
       "digest": "sha256:488b36e6ae265ca89236110d29f8fc33bac5990f973faa58c0a2861e4fe78aa2"
     }
   ],
-  "sequence": 23,
+  "sequence": 24,
   "yanked": []
 }
