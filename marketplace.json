@@ -55,6 +55,7 @@
       "path": "yakman",
       "category": "fun"
     },
-    { "path": "game-2048", "category": "fun" }
+    { "path": "game-2048", "category": "fun" },
+    { "path": "yak-runner", "category": "fun" }
   ]
 }

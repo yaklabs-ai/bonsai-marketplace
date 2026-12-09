@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "bonsai-marketplace",
   "description": "Skills and apps for Bonsai, made by YakLabs.",
-  "generatedAt": "2026-12-09T20:19:31.806Z",
+  "generatedAt": "2026-12-09T21:13:03.962Z",
   "categories": [
     {
       "id": "work",
@@ -169,6 +169,25 @@
       "digest": "sha256:8746b854a3eddc610e16507cf54bec9b61c7f0667dcd3755c0d9b49e5bf8e93c"
     },
     {
+      "path": "yak-runner",
+      "id": "com.yaklabs.yak-runner",
+      "displayName": "Yak Runner",
+      "description": "The endless runner from the offline page, with Yako in the lead. When Bonsai works on something for more than fifteen seconds, Yako shows up just above the message box: click him and play while you wait. Space or the up arrow jumps, the down arrow ducks, M mutes. When the answer lands, your run pauses and folds to its score. Just for fun: it only reads whether Bonsai is working, sends nothing and has no tools.",
+      "category": "fun",
+      "version": "0.1.0",
+      "sdk": ">=0.55.22 <1.0.0",
+      "targets": [
+        "ui"
+      ],
+      "commit": "c48a4216ead8f7f0fda9c2ae0347138f6c59032c",
+      "creator": "Imri Sofer",
+      "contributors": [
+        "Imri Sofer"
+      ],
+      "metadata": {},
+      "digest": "sha256:123c789bd5318602a99f80b1bbe01caf6b66e24ec0701dc663154f2178b6ad5b"
+    },
+    {
       "path": "yakman",
       "id": "com.yaklabs.yakman",
       "displayName": "Yakman",
@@ -207,6 +226,6 @@
       "digest": "sha256:488b36e6ae265ca89236110d29f8fc33bac5990f973faa58c0a2861e4fe78aa2"
     }
   ],
-  "sequence": 24,
+  "sequence": 25,
   "yanked": []
 }
