@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="152" height="152" viewBox="-76 -76 152 152" role="img">
+  <title>Glowing heart</title>
+  <defs>
+    <linearGradient id="heart-glow-edge" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#67415e"/>
+      <stop offset="52%" stop-color="#57334f"/>
+      <stop offset="100%" stop-color="#71504b"/>
+    </linearGradient>
+    <radialGradient id="heart-glow-color" cx="47%" cy="94%" r="76%">
+      <stop offset="0%" stop-color="#fff48c"/>
+      <stop offset="24%" stop-color="#ffe47c"/>
+      <stop offset="48%" stop-color="#ffa78b"/>
+      <stop offset="76%" stop-color="#ff7599"/>
+      <stop offset="100%" stop-color="#fd85ac"/>
+    </radialGradient>
+    <linearGradient id="heart-glow-glint" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffd2e0"/>
+      <stop offset="48%" stop-color="#ffb1c4"/>
+      <stop offset="100%" stop-color="#fff9b0"/>
+    </linearGradient>
+    <linearGradient id="heart-glow-shine" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff2fb" stop-opacity=".48"/>
+      <stop offset="37%" stop-color="#fff2fb" stop-opacity=".22"/>
+      <stop offset="100%" stop-color="#fff2fb" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="heart-glow-ray" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffbb2" stop-opacity=".65"/>
+      <stop offset="44%" stop-color="#ffe68c" stop-opacity=".46"/>
+      <stop offset="100%" stop-color="#ffd38d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="heart-glow-flare" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff9c4" stop-opacity=".08"/>
+      <stop offset="48%" stop-color="#fffab7" stop-opacity=".85"/>
+      <stop offset="100%" stop-color="#ffef9c" stop-opacity=".05"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#heart-glow-edge)" d="M0 -53 C-7 -53 -13 -64 -30 -64 C-52 -64 -67 -47 -67 -24 C-67 7 -39 41 -11 60 Q0 68 11 60 C39 41 67 7 67 -24 C67 -47 52 -64 30 -64 C13 -64 7 -53 0 -53 Z"/>
+  <path fill="none" stroke="url(#heart-glow-glint)" stroke-linejoin="round" stroke-width="11" stroke-opacity=".115" d="M0 -37 C-6 -37 -11 -52 -29 -52 C-45 -52 -55 -40 -55 -23 C-55 2 -31 31 -5 49 Q0 52.5 5 49 C31 31 55 2 55 -23 C55 -40 45 -52 29 -52 C11 -52 6 -37 0 -37 Z"/>
+  <path fill="none" stroke="url(#heart-glow-glint)" stroke-linejoin="round" stroke-width="5.4" stroke-opacity=".19" d="M0 -37 C-6 -37 -11 -52 -29 -52 C-45 -52 -55 -40 -55 -23 C-55 2 -31 31 -5 49 Q0 52.5 5 49 C31 31 55 2 55 -23 C55 -40 45 -52 29 -52 C11 -52 6 -37 0 -37 Z"/>
+  <path fill="url(#heart-glow-color)" d="M0 -37 C-6 -37 -11 -52 -29 -52 C-45 -52 -55 -40 -55 -23 C-55 2 -31 31 -5 49 Q0 52.5 5 49 C31 31 55 2 55 -23 C55 -40 45 -52 29 -52 C11 -52 6 -37 0 -37 Z"/>
+  <ellipse cx="26" cy="-17" rx="12" ry="24" fill="url(#heart-glow-ray)"/>
+  <ellipse cx="-23" cy="9" rx="18" ry="28" fill="url(#heart-glow-ray)" opacity=".66"/>
+  <ellipse cx="-2" cy="15" rx="15" ry="26" fill="url(#heart-glow-ray)" opacity=".64"/>
+  <path fill="url(#heart-glow-flare)" d="M26 -35 C27.2 -24 27.7 -20 31.8 -17 C27.7 -14 27.2 -10 26 1 C24.8 -10 24.3 -14 20.2 -17 C24.3 -20 24.8 -24 26 -35Z"/>
+  <path fill="url(#heart-glow-shine)" d="M-55 -23 C-55 -40 -45 -52 -29 -52 C-11 -52 -6 -37 0 -37 C6 -37 11 -52 29 -52 C45 -52 55 -40 55 -23 C52 -37 43 -45.5 29 -45.5 C13 -45.5 9 -32 0 -32 C-9 -32 -13 -44 -29 -44 C-44 -44 -52 -32 -49 -14 C-47 -2 -41 9 -33 20 C-46 6 -55 -10 -55 -23 Z"/>
+  <path fill="none" stroke="url(#heart-glow-glint)" stroke-width="2" stroke-linejoin="round" stroke-opacity=".83" d="M0 -37 C-6 -37 -11 -52 -29 -52 C-45 -52 -55 -40 -55 -23 C-55 2 -31 31 -5 49 Q0 52.5 5 49 C31 31 55 2 55 -23 C55 -40 45 -52 29 -52 C11 -52 6 -37 0 -37 Z"/>
+</svg>

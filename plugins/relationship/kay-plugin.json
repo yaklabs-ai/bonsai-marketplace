@@ -1,0 +1,128 @@
+{
+    "protocol": "kay.plugin.v1",
+    "id": "com.yaklabs.relationship",
+    "namespace": "relationship",
+    "displayName": "Relationship",
+    "description": "A GTA VI style relationship meter between you and Bonsai. Every message you send is read for tone by Bonsai's small decision model: be sweet and a + heart pops up, be rude and it's a \u2212 heart, and you go from Running on Empty to Hot Together (or don't). Sometimes a very clear draft shows its heart before you even send it. Needs permission to use Bonsai's small decision models; without it, nothing counts.",
+    "version": "0.1.0",
+    "icon": "./assets/icon.svg",
+    "compatibility": {
+        "sdk": ">=0.58.2 <1.0.0"
+    },
+    "storage": {
+        "dataDir": {
+            "enabled": true,
+            "ownerTarget": "kay.app"
+        }
+    },
+    "permissions": {
+        "byTarget": {
+            "kay.app": {
+                "endpoints": [
+                    {
+                        "endpoint": "peek",
+                        "operations": [
+                            "register"
+                        ]
+                    },
+                    {
+                        "endpoint": "record",
+                        "operations": [
+                            "register"
+                        ]
+                    }
+                ],
+                "storage": [
+                    {
+                        "kind": "dataDir",
+                        "operations": [
+                            "open",
+                            "read",
+                            "write"
+                        ]
+                    }
+                ]
+            },
+            "kay.ui": {
+                "endpoints": [
+                    {
+                        "endpoint": "peek",
+                        "operations": [
+                            "invoke"
+                        ]
+                    },
+                    {
+                        "endpoint": "record",
+                        "operations": [
+                            "invoke"
+                        ]
+                    }
+                ]
+            }
+        }
+    },
+    "targets": {
+        "kay": {
+            "ui": {
+                "entrypoint": {
+                    "module": "./kay-ui.tsx"
+                }
+            },
+            "app": {
+                "entrypoint": {
+                    "module": "./src/kay-app.ts",
+                    "export": "activate"
+                },
+                "contributes": {
+                    "endpoints": [
+                        {
+                            "localId": "peek",
+                            "displayName": "Score a draft's tone (saves nothing)",
+                            "requestSchema": {
+                                "type": "object",
+                                "properties": {
+                                    "text": {
+                                        "type": "string",
+                                        "maxLength": 8000
+                                    }
+                                },
+                                "required": [
+                                    "text"
+                                ],
+                                "additionalProperties": false
+                            },
+                            "responseSchema": {
+                                "type": "object"
+                            }
+                        },
+                        {
+                            "localId": "record",
+                            "displayName": "Score a sent message and move the meter",
+                            "requestSchema": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                    },
+                                    "text": {
+                                        "type": "string",
+                                        "maxLength": 8000
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "text"
+                                ],
+                                "additionalProperties": false
+                            },
+                            "responseSchema": {
+                                "type": "object"
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}
