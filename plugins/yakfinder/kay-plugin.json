@@ -3,8 +3,8 @@
   "id": "com.yaklabs.yakfinder",
   "namespace": "yakfinder",
   "displayName": "Yakfinder",
-  "description": "See the people behind any public GitHub repository: every contributor's face sized by how much they committed, the few who made half of it ringed in gold, and when each top builder was active. Click a face for that person's public profile and what they built, see the nearby repositories the core contributors star in common, and copy the people as a CSV for a spreadsheet. Opens from the left rail and works with no sign-in; allow it to use your GitHub connection and it also shows public emails and reads far more per hour. In chat, ask who builds a repository, about one person, or what its core contributors star. Read-only.",
-  "version": "0.1.0",
+  "description": "See the people behind any public GitHub repository: every contributor's face sized by how much they committed, the few who made half of it ringed in gold, and when each top builder was active. Click a face for that person's public profile and what they built, see the nearby repositories the core contributors star in common, and copy the people to paste into a spreadsheet. Opens from the left rail and works with no sign-in; allow it to use your GitHub connection and it also shows public emails and reads far more per hour. In chat, ask who builds a repository, about one person, or what its core contributors star. Read-only.",
+  "version": "0.1.1",
   "icon": "./assets/icon.svg",
   "compatibility": {
     "sdk": ">=0.55.22 <1.0.0"
@@ -248,7 +248,7 @@
             {
               "localId": "page",
               "displayName": "Yakfinder",
-              "description": "Type a public GitHub repository and see who builds it: each contributor's face sized by commits, the people who made half of it ringed in gold, and when each top builder was active. Click a face for that person's public profile and what they built. Below, the nearby repositories its core contributors star in common, and the people as a CSV to paste into a spreadsheet.",
+              "description": "Type a public GitHub repository and see who builds it: each contributor's face sized by commits, the people who made half of it ringed in gold, and when each top builder was active. Click a face for that person's public profile and what they built. Below, the nearby repositories its core contributors star in common, and a button that copies the people to paste into a spreadsheet.",
               "icon": "./assets/rail.svg",
               "runtime": "kay.react-app.v1",
               "sdk": {

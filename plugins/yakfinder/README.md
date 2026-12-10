@@ -24,11 +24,11 @@ who builds it:
   Each card shows the faces that starred it. Point at a card and those faces light up above;
   point at a face and the cards that person starred stand out. Click a card to look that
   repository up here, or the arrow to open it on GitHub.
-- **Export.** "Copy people (CSV)" puts one row for each person drawn on the clipboard, ready to
-  paste into a spreadsheet: rank, login, name, public email, company, location, website, X,
-  followers, commits, share, lines, active weeks, first and last commit, profile link and bio.
-  The nearby repositories have their own "Copy repositories (CSV)". Bonsai's window cannot save
-  a file, so the clipboard is the export.
+- **Export.** "Copy people" puts one row for each person drawn on the clipboard, tab-separated
+  so a spreadsheet splits it into columns when you paste: rank, login, name, public email,
+  company, location, website, X, followers, commits, share, lines, active weeks, first and last
+  commit, profile link and bio. The nearby repositories have their own "Copy repositories".
+  Bonsai's window cannot save a file, so the clipboard is the export.
 
 The page works with no sign-in and no approval: it reads public GitHub data signed out, through
 the plugin's four endpoints (`src/kay-app.ts`): `herd` for the picture, `profile` for one

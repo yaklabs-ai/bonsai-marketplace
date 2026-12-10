@@ -1,6 +1,6 @@
 {
   "name": "@yaklabs/plugin-yakfinder",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Bonsai plugin: see the people behind a GitHub repository, how much each did and when, and what they star.",
