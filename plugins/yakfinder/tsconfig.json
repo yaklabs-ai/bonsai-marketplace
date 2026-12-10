@@ -1,0 +1,26 @@
+{
+  // Kay's daemon loads `src/*.ts` directly and Node strips the types on the way in, so this config
+  // exists to be CHECKED, not to emit. Self-contained: CI installs and typechecks from this
+  // directory alone.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+    "rootDir": ".",
+    // The daemon strips types rather than compiling them, so a construct needing downlevelling
+    // (enum, namespace, parameter properties, decorators) is a LOAD failure, not a type error.
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"],
+    "skipLibCheck": true
+  },
+  // `ui.tsx` is absent on purpose, as in my-prs: its types come from the host's frontend SDK, which
+  // is not published, so there is nothing to resolve them against outside the Kay monorepo.
+  "include": ["src/**/*.ts", "test/**/*.ts"]
+}
