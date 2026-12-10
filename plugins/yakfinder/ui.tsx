@@ -69,21 +69,22 @@ function web(raw: string | null): string | null {
 type Cell = string | number | boolean | null | undefined;
 
 /**
- * Rows as CSV text. A text cell that begins like a spreadsheet formula gets a leading apostrophe,
- * because names and bios are written by strangers and a spreadsheet would run them.
+ * Rows as tab-separated text, which a spreadsheet splits into columns when pasted (it leaves
+ * comma-separated text in one column). A tab or line break inside a cell becomes a space. A text
+ * cell that begins like a formula gets a leading apostrophe, because names and bios are written
+ * by strangers and a spreadsheet would run them.
  */
-export function csv(rows: readonly (readonly Cell[])[]): string {
+export function table(rows: readonly (readonly Cell[])[]): string {
   const cell = (value: Cell) => {
     if (value === null || value === undefined) return "";
-    let text = String(value);
-    if (typeof value === "string" && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
-    return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    const text = String(value).replace(/[\t\r\n]+/g, " ");
+    return typeof value === "string" && /^[=+\-@]/.test(text) ? `'${text}` : text;
   };
-  return `${rows.map((row) => row.map(cell).join(",")).join("\r\n")}\r\n`;
+  return `${rows.map((row) => row.map(cell).join("\t")).join("\n")}\n`;
 }
 
 /** One row for each person drawn: who they are, how to reach them, what they did here. */
-export function peopleCsv(herd: Herd, profiles: Record<string, Facts>): string {
+export function peopleTable(herd: Herd, profiles: Record<string, Facts>): string {
   const lanes = new Map((herd.timeline?.lanes ?? []).map((lane) => [lane.login, lane]));
   const rows: Cell[][] = [["rank", "login", "name", "email", "company", "location", "website", "x", "followers", "hireable", "commits", "share_pct", "lines_added", "lines_removed", "active_weeks", "first_commit", "last_commit", "profile_url", "bio"]];
   herd.people.forEach((person, i) => {
@@ -95,11 +96,11 @@ export function peopleCsv(herd: Herd, profiles: Record<string, Facts>): string {
       lane?.additions, lane?.deletions, lane?.weeks, lane?.first, lane?.last, person.url, profile?.bio,
     ]);
   });
-  return csv(rows);
+  return table(rows);
 }
 
-export function nearbyCsv(picks: readonly NearPick[]): string {
-  return csv([
+export function nearbyTable(picks: readonly NearPick[]): string {
+  return table([
     ["repository", "stars", "language", "starred_by_count", "starred_by", "url", "description"],
     ...picks.map((pick): Cell[] => [pick.fullName, pick.stars, pick.language, pick.starredBy.length, pick.starredBy.join(" "), pick.url, pick.description]),
   ]);
@@ -318,7 +319,7 @@ function PersonPanel({ person, lane, detail, repo, open, onClose, onExplore }: P
 interface Made { text: string; note: string; detail?: string }
 
 /**
- * A button that makes a CSV and puts it on the clipboard. The page says "copied" only when the
+ * A button that makes a table and puts it on the clipboard. The page says "copied" only when the
  * clipboard took it; otherwise it keeps the text and offers Copy, which is a fresh press.
  */
 function Export({ label, make }: { label: string; make: () => Promise<Made> }) {
@@ -421,7 +422,7 @@ function NearbySection({ herd, near, active, onLit, open, onExplore }: NearProps
           {found ? <p className="yf-near-sub">Starred by {found.minShared} or more of the {found.readers.length} most active contributors</p> : null}
         </div>
         {found && found.picks.length > 0 ? (
-          <Export label="Copy repositories (CSV)" make={async () => ({ text: nearbyCsv(found.picks), note: `${found.picks.length} repositories` })} />
+          <Export label="Copy repositories" make={async () => ({ text: nearbyTable(found.picks), note: `${found.picks.length} repositories` })} />
         ) : null}
       </div>
       {near.kind === "loading" ? <div className="yf-cards" role="status" aria-label="Reading what the most active contributors star">{[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="yf-card yf-card-wait" />)}</div> : null}
@@ -582,7 +583,7 @@ export function YakfinderApp() {
     const emails = Object.values(found.profiles).filter((facts) => facts.profile.email).length;
     const read = h.people.length - found.missing;
     return {
-      text: peopleCsv(h, found.profiles),
+      text: peopleTable(h, found.profiles),
       note: found.missing > 0 ? `${h.people.length} people, ${read} with a profile` : `${h.people.length} people, ${emails} with a public email`,
       // Signed out, GitHub shows nobody's email; say what would show them rather than a bare zero.
       ...(found.missing > 0
@@ -664,7 +665,7 @@ export function YakfinderApp() {
                 <div><dt>Commits</dt><dd>{n(herd.commits)}</dd></div>
                 <div><dt>Stars</dt><dd>{n(herd.repo.stars)}</dd></div>
               </dl>
-              <Export key={herd.repo.fullName} label="Copy people (CSV)" make={exportPeople} />
+              <Export key={herd.repo.fullName} label="Copy people" make={exportPeople} />
             </div>
           </section>
           <Builders herd={herd} active={active} picked={picked} onActive={setActive} onPick={pick} onAgain={() => void find(herd.repo.fullName)} />

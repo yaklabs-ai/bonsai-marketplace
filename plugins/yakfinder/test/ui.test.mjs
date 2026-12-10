@@ -47,12 +47,12 @@ test("a repository draws its people; a face opens that person; nearby repositori
   const card = page.q('[data-testid="nearby"] [data-repo="niche/tool"]')[0];
   assert.equal(card.querySelectorAll(".yf-card-faces .yf-face").length, 2);
 
-  // The export asks for everyone's profile, puts the CSV on the clipboard and says how many it got.
-  await page.click("Copy people (CSV)");
+  // The export asks for everyone's profile, puts the table on the clipboard and says how many it got.
+  await page.click("Copy people");
   await page.settle();
   assert.deepEqual(plain(page.calls.at(-1)), { endpoint: "contacts", payload: { repo: "acme/widgets" } });
   assert.match(page.q('[data-testid="summary"]')[0].textContent, /3 people, 1 with a profile, copied\. Paste into a spreadsheet\. GitHub's reads are used up\./);
-  assert.match(await page.window.navigator.clipboard.readText(), /^rank,login,name,email/);
+  assert.match(await page.window.navigator.clipboard.readText(), /^rank\tlogin\tname\temail/);
 
   await page.window.__harness.act(async () => { card.querySelector(".yf-card-main").click(); });
   await page.settle();
@@ -62,11 +62,11 @@ test("a repository draws its people; a face opens that person; nearby repositori
 
 test("the people export: one row each, contact details where known, nothing a spreadsheet would run", async () => {
   const page = await openPage(async () => ANSWERS.herd);
-  const text = page.window.__harness.peopleCsv(HERD, { ben: BEN });
-  const rows = text.trim().split("\r\n");
+  const text = page.window.__harness.peopleTable(HERD, { ben: BEN });
+  const rows = text.trimEnd().split("\n").map((row) => row.split("\t"));
   assert.equal(rows.length, 4);
-  assert.equal(rows[1], "1,ada,,,,,,,,,300,60.0,900,100,2,2024-01-07,2026-11-22,https://github.com/ada,");
-  assert.equal(rows[2], `2,ben,Ben Example,ben@example.com,Acme,,,,10,,150,30.0,900,100,2,2024-01-07,2026-11-22,https://github.com/ben,"'=cmd, not a formula"`);
+  assert.deepEqual(rows[1], ["1", "ada", "", "", "", "", "", "", "", "", "300", "60.0", "900", "100", "2", "2024-01-07", "2026-11-22", "https://github.com/ada", ""]);
+  assert.deepEqual(rows[2], ["2", "ben", "Ben Example", "ben@example.com", "Acme", "", "", "", "10", "", "150", "30.0", "900", "100", "2", "2024-01-07", "2026-11-22", "https://github.com/ben", "'=cmd, not a formula"]);
   await page.close();
 });
 

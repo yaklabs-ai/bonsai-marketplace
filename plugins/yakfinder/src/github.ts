@@ -94,13 +94,17 @@ export class GitHub {
     for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value));
 
     for (let attempt = 0; attempt < polls; attempt++) {
+      const sent = this.token;
       let res = await this.send(url.toString());
       const limited = res.headers.get("x-ratelimit-remaining") === "0" || res.headers.get("retry-after") !== null;
-      if ((res.status === 401 || (res.status === 403 && !limited)) && this.token && this.onRefused) {
+      if ((res.status === 401 || (res.status === 403 && !limited)) && sent && this.onRefused) {
         // Public data needs no sign-in: read on without the one GitHub would not take. A 403 that
         // is not the rate limit is the same case (a token an organization does not accept).
-        this.token = undefined;
-        this.onRefused();
+        // Several reads can be in flight with the same token; each one sent with it retries.
+        if (this.token === sent) {
+          this.token = undefined;
+          this.onRefused();
+        }
         res = await this.send(url.toString());
       }
       const signedIn = this.signedIn;
@@ -161,7 +165,7 @@ const REPO = new RegExp(`^(${NAME})/(${NAME})$`);
 
 /** `owner/repo` from what a person types or pastes: the pair, a github.com link, or `github://owner/repo`. */
 export function parseRepo(input: string): string | null {
-  const text = input.trim().replace(/^(https?:\/\/(www\.)?github\.com\/|github:\/\/|git@github\.com:)/i, "").replace(/\.git$/i, "");
+  const text = input.trim().replace(/^((https?:\/\/)?(www\.)?github\.com\/|github:\/\/|git@github\.com:)/i, "").replace(/\.git$/i, "");
   const [owner, repo] = text.split(/[/?#]/);
   if (!owner || !repo) return null;
   const pair = `${owner}/${repo}`;
