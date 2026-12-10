@@ -1,0 +1,23 @@
+{
+  "name": "@yaklabs/plugin-yakfinder",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Bonsai plugin: see the people behind a GitHub repository, how much each did and when, and what they star.",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node scripts/check-manifest.mjs && node --test test/*.test.ts test/*.test.mjs"
+  },
+  "dependencies": {
+    "@bonsai/plugin-sdk": "npm:@yaklabs-ai/plugin-sdk@^0.55.22"
+  },
+  "devDependencies": {
+    "@bonsai/plugin-protocol": "npm:@yaklabs-ai/plugin-protocol@^0.55.22",
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.25.12",
+    "happy-dom": "^20.14.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^6.0.3"
+  }
+}
