@@ -1,0 +1,366 @@
+{
+  "protocol": "kay.plugin.v1",
+  "id": "com.yaklabs.yakfinder",
+  "namespace": "yakfinder",
+  "displayName": "Yakfinder",
+  "description": "See the people behind any public GitHub repository: every contributor's face sized by how much they committed, the few who made half of it ringed in gold, and when each top builder was active. Click a face for that person's public profile and what they built, see the nearby repositories the core contributors star in common, and copy the people as a CSV for a spreadsheet. Opens from the left rail and works with no sign-in; allow it to use your GitHub connection and it also shows public emails and reads far more per hour. In chat, ask who builds a repository, about one person, or what its core contributors star. Read-only.",
+  "version": "0.1.0",
+  "icon": "./assets/icon.svg",
+  "compatibility": {
+    "sdk": ">=0.55.22 <1.0.0"
+  },
+  "targets": {
+    "kay": {
+      "agent": {
+        "entrypoint": {
+          "module": "./src/kay-agent.ts"
+        },
+        "contributes": {
+          "tools": [
+            {
+              "localId": "people",
+              "toolName": "yakfinder_people",
+              "displayName": "Who builds a repository",
+              "description": "Who builds a public GitHub repository. Returns its top contributors by commits, each with commit count, share of commits, lines added and removed, weeks active, first and last commit, and their public profile: name, company, location, bio, website, X handle, followers, and an email only when they show one publicly. Read-only.",
+              "authService": "github.account",
+              "permission": {
+                "kind": "read"
+              },
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "repo": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200,
+                    "description": "The repository as owner/repo, or its github.com link."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 30,
+                    "description": "How many top contributors to return with profiles. Default 12."
+                  }
+                },
+                "required": [
+                  "repo"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "localId": "person",
+              "toolName": "yakfinder_person",
+              "displayName": "Look up a GitHub person",
+              "description": "One GitHub person: public profile (name, company, location, bio, website, X handle, followers, public email if shown) and the repositories they built themselves, most starred first. Read-only.",
+              "authService": "github.account",
+              "permission": {
+                "kind": "read"
+              },
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "login": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "The GitHub username, with or without @, or the profile link."
+                  },
+                  "repos": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 30,
+                    "description": "How many of their own repositories to list. Default 8."
+                  }
+                },
+                "required": [
+                  "login"
+                ],
+                "additionalProperties": false
+              }
+            },
+            {
+              "localId": "taste",
+              "toolName": "yakfinder_taste",
+              "displayName": "What a repository's core stars",
+              "description": "What the core contributors of a public GitHub repository star together. Reads the recent stars of the people with the most commits and returns the repositories several of them starred, under a star ceiling that leaves out projects everyone already knows, and without the repository owner's own projects. Each result lists who starred it. Read-only.",
+              "authService": "github.account",
+              "permission": {
+                "kind": "read"
+              },
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "repo": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 200,
+                    "description": "The repository as owner/repo, or its github.com link."
+                  },
+                  "insiders": {
+                    "type": "integer",
+                    "minimum": 2,
+                    "maximum": 30,
+                    "description": "How many top contributors count as the core. Default 12."
+                  },
+                  "starsPerPerson": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "maximum": 1000,
+                    "description": "How many of each person's most recent stars to read. Default 300."
+                  },
+                  "maxStars": {
+                    "type": "integer",
+                    "minimum": 100,
+                    "description": "Leave out repositories with more stars than this. Default 40000."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 60,
+                    "description": "How many repositories to return. Default 40."
+                  }
+                },
+                "required": [
+                  "repo"
+                ],
+                "additionalProperties": false
+              }
+            }
+          ],
+          "skills": [
+            {
+              "localId": "find-people",
+              "displayName": "Who builds this",
+              "description": "Find who builds a GitHub repository, how much each person did, how to reach them, and what that group stars together. Load when someone asks who is behind a project, wants people to hire or talk to in a technical scene, or wants the lesser-known tools an ecosystem's insiders use.",
+              "path": "./skills/find-people/SKILL.md"
+            }
+          ]
+        }
+      },
+      "app": {
+        "entrypoint": {
+          "module": "./src/kay-app.ts",
+          "export": "activate"
+        },
+        "contributes": {
+          "endpoints": [
+            {
+              "localId": "herd",
+              "displayName": "Read a public GitHub repository's contributors, their faces and weekly activity (read-only)",
+              "requestSchema": {
+                "type": "object",
+                "properties": {
+                  "repo": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "repo"
+                ],
+                "additionalProperties": false
+              },
+              "responseSchema": {
+                "type": "object"
+              }
+            },
+            {
+              "localId": "profile",
+              "displayName": "Read one GitHub person's public profile and the repositories they built (read-only)",
+              "requestSchema": {
+                "type": "object",
+                "properties": {
+                  "login": {
+                    "type": "string",
+                    "maxLength": 100
+                  }
+                },
+                "required": [
+                  "login"
+                ],
+                "additionalProperties": false
+              },
+              "responseSchema": {
+                "type": "object"
+              }
+            },
+            {
+              "localId": "nearby",
+              "displayName": "Read what a public GitHub repository's most active contributors starred in common (read-only)",
+              "requestSchema": {
+                "type": "object",
+                "properties": {
+                  "repo": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "repo"
+                ],
+                "additionalProperties": false
+              },
+              "responseSchema": {
+                "type": "object"
+              }
+            },
+            {
+              "localId": "contacts",
+              "displayName": "Read the public profiles of a public GitHub repository's most active contributors, for the export (read-only)",
+              "requestSchema": {
+                "type": "object",
+                "properties": {
+                  "repo": {
+                    "type": "string",
+                    "maxLength": 300
+                  }
+                },
+                "required": [
+                  "repo"
+                ],
+                "additionalProperties": false
+              },
+              "responseSchema": {
+                "type": "object"
+              }
+            }
+          ]
+        }
+      },
+      "ui": {
+        "contributes": {
+          "railEntries": [
+            {
+              "id": "yakfinder",
+              "title": "Yakfinder",
+              "icon": "./assets/rail.svg",
+              "page": "yakfinder.page",
+              "order": 51
+            }
+          ],
+          "pages": [
+            {
+              "id": "yakfinder.page"
+            }
+          ],
+          "apps": [
+            {
+              "localId": "page",
+              "displayName": "Yakfinder",
+              "description": "Type a public GitHub repository and see who builds it: each contributor's face sized by commits, the people who made half of it ringed in gold, and when each top builder was active. Click a face for that person's public profile and what they built. Below, the nearby repositories its core contributors star in common, and the people as a CSV to paste into a spreadsheet.",
+              "icon": "./assets/rail.svg",
+              "runtime": "kay.react-app.v1",
+              "sdk": {
+                "range": "^1.49.0"
+              },
+              "entrypoint": {
+                "module": "./ui.tsx",
+                "export": "YakfinderApp"
+              },
+              "assets": [
+                "./assets/rail.svg"
+              ],
+              "capabilities": {
+                "endpoints": [
+                  "herd",
+                  "profile",
+                  "nearby",
+                  "contacts"
+                ],
+                "host": [
+                  "navigation.open-external"
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "permissions": {
+    "byTarget": {
+      "kay.agent": {
+        "auth": [
+          {
+            "service": "github.account",
+            "operations": [
+              "resolve"
+            ]
+          }
+        ]
+      },
+      "kay.app": {
+        "auth": [
+          {
+            "service": "github.account",
+            "schemes": [
+              "github.oauth",
+              "github.pat"
+            ],
+            "operations": [
+              "resolve"
+            ],
+            "purposes": [
+              "service-default"
+            ]
+          }
+        ],
+        "endpoints": [
+          {
+            "endpoint": "herd",
+            "operations": [
+              "register"
+            ]
+          },
+          {
+            "endpoint": "profile",
+            "operations": [
+              "register"
+            ]
+          },
+          {
+            "endpoint": "nearby",
+            "operations": [
+              "register"
+            ]
+          },
+          {
+            "endpoint": "contacts",
+            "operations": [
+              "register"
+            ]
+          }
+        ]
+      },
+      "kay.ui": {
+        "endpoints": [
+          {
+            "endpoint": "herd",
+            "operations": [
+              "invoke"
+            ]
+          },
+          {
+            "endpoint": "profile",
+            "operations": [
+              "invoke"
+            ]
+          },
+          {
+            "endpoint": "nearby",
+            "operations": [
+              "invoke"
+            ]
+          },
+          {
+            "endpoint": "contacts",
+            "operations": [
+              "invoke"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
