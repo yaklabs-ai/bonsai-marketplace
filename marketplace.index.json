@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "name": "bonsai-marketplace",
   "description": "Skills and apps for Bonsai, made by YakLabs.",
-  "generatedAt": "2026-12-10T22:42:31.413Z",
+  "generatedAt": "2026-12-10T22:48:34.853Z",
   "categories": [
     {
       "id": "work",
@@ -191,22 +191,22 @@
       "path": "yakfinder",
       "id": "com.yaklabs.yakfinder",
       "displayName": "Yakfinder",
-      "description": "See the people behind any public GitHub repository: every contributor's face sized by how much they committed, the few who made half of it ringed in gold, and when each top builder was active. Click a face for that person's public profile and what they built, see the nearby repositories the core contributors star in common, and copy the people as a CSV for a spreadsheet. Opens from the left rail and works with no sign-in; allow it to use your GitHub connection and it also shows public emails and reads far more per hour. In chat, ask who builds a repository, about one person, or what its core contributors star. Read-only.",
+      "description": "See the people behind any public GitHub repository: every contributor's face sized by how much they committed, the few who made half of it ringed in gold, and when each top builder was active. Click a face for that person's public profile and what they built, see the nearby repositories the core contributors star in common, and copy the people to paste into a spreadsheet. Opens from the left rail and works with no sign-in; allow it to use your GitHub connection and it also shows public emails and reads far more per hour. In chat, ask who builds a repository, about one person, or what its core contributors star. Read-only.",
       "category": "work",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "sdk": ">=0.55.22 <1.0.0",
       "targets": [
         "agent",
         "app",
         "ui"
       ],
-      "commit": "cbdaa4c5116ea31af9e3859f2ccd73e4570352d8",
+      "commit": "c676030e66dd5d3f7bd628133dab6e928fb34b5a",
       "creator": "Tyler O'Briant",
       "contributors": [
         "Tyler O'Briant"
       ],
       "metadata": {},
-      "digest": "sha256:0412bb89b1454498e9fee2a164dce54327ee6a19654a2cde60468ee771094181"
+      "digest": "sha256:90a2a4b4d0c52971fd33ca70ef519fc4813a290f7d0b42532df2871fddbccd93"
     },
     {
       "path": "yakman",
@@ -247,6 +247,6 @@
       "digest": "sha256:488b36e6ae265ca89236110d29f8fc33bac5990f973faa58c0a2861e4fe78aa2"
     }
   ],
-  "sequence": 26,
+  "sequence": 27,
   "yanked": []
 }
