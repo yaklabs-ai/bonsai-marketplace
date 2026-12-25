@@ -14,7 +14,7 @@ Browse items on [bonsai.yaklabs.ai/get](https://bonsai.yaklabs.ai/get). The next
   1. It regenerates `marketplace.index.json` with [`tools/validate.mjs`](tools/validate.mjs) and checks the tree with [`tools/check-tree.mjs`](tools/check-tree.mjs).
   2. It stamps the index with a rising `sequence` and the `yanked` list ([`tools/publish-index.mjs`](tools/publish-index.mjs)).
   3. It signs the index with the repository's Ed25519 key ([`tools/sign.mjs`](tools/sign.mjs)).
-  4. It pushes the signed snapshot to the `release` branch.
+  4. It pushes the signed snapshot to the `release` branch, unless `release` already has a higher `sequence`. Re-running an old publish run stops here; start a new one with "Run workflow" instead.
 - Bonsai reads only `release`. It refuses anything whose files do not match the signed index.
 - `main` carries no generated files. Never commit `marketplace.index.json` or `marketplace.index.sig` there.
 
