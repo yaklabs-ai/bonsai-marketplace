@@ -29,8 +29,9 @@ jobs:
       - run: node tools/validate.mjs --fix
       # Refuse what Bonsai's signature gate refuses, and app imports that leave the app.
       - run: node tools/check-tree.mjs
-      # run_number rises on every run of this workflow, so each publish
-      # carries a higher sequence than the last.
+      # run_number rises on every new run of this workflow, so each publish
+      # carries a higher sequence than the last. A re-run keeps its old number
+      # and its old commit; the push step below refuses one that is behind.
       - run: node tools/publish-index.mjs --sequence "${{ github.run_number }}"
       - run: node tools/sign.mjs
         env:
@@ -44,6 +45,13 @@ jobs:
           git add -f marketplace.index.json marketplace.index.sig
           tree=$(git write-tree)
           if git fetch -q origin release 2>/dev/null; then
+            # Never replace a newer publish with an older one. An unreadable
+            # sequence fails the comparison too, so it also stops here.
+            published=$(git show FETCH_HEAD:marketplace.index.json | node -p 'JSON.parse(fs.readFileSync(0, "utf8")).sequence')
+            [ "$published" -le "${{ github.run_number }}" ] || {
+              echo "::error::release is at sequence $published, so sequence ${{ github.run_number }} was not published. To publish the latest main, start a new run with 'Run workflow'."
+              exit 1
+            }
             parent=(-p "$(git rev-parse FETCH_HEAD)")
           else
             parent=()
